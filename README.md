@@ -28,8 +28,9 @@ Atlassian Forge app for [Codegeist 2026](https://codegeist2026.devpost.com/).
 | [data-contract.md](docs/data-contract.md) | Resolver and action schemas (fill in during M1) |
 | [screens.md](docs/screens.md) | Screen list and UX principles |
 | [design-spec.md](docs/design-spec.md) | Tokens, components, states (Designer) |
-| [rules-spec.md](docs/rules-spec.md) | Spec |
-| [snapshot-spec.md](docs/snapshot-spec.md) | Spec |
+| [rules-spec.md](docs/rules-spec.md) | Evidence rules spec |
+| [twg-queries.md](docs/twg-queries.md) | Persisted & curated Teamwork Graph queries |
+| [snapshot-spec.md](docs/snapshot-spec.md) | Canonical JSON & SHA-256 snapshot spec |
 | [checklists.md](docs/checklists.md) | Build, security, QA, Devpost checklists |
 | [demo-script.md](docs/demo-script.md) | Video script |
 | [diagrams/](docs/diagrams) | PNGs + Mermaid sources |

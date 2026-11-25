@@ -10,6 +10,7 @@ Read this file first in every agent session. Then read the docs it points to bef
 - [docs/data-contract.md](docs/data-contract.md): resolver and action schemas
 - [docs/data-model.md](docs/data-model.md): entities and status machines
 - [docs/rules-spec.md](docs/rules-spec.md)
+- [docs/twg-queries.md](docs/twg-queries.md)
 - [docs/snapshot-spec.md](docs/snapshot-spec.md)
 - [docs/design-spec.md](docs/design-spec.md) and [docs/screens.md](docs/screens.md): for UI work
 
