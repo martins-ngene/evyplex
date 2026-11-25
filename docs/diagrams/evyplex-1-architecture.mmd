@@ -1,0 +1,26 @@
+flowchart LR
+  subgraph SRC["Evidence sources"]
+    REQ["Requirements<br/>Confluence pages / Jira req issues"]
+    WI["Jira work items<br/>fix versions, approvals"]
+    DEV["Dev tools via Teamwork Graph<br/>PRs, reviews, builds, deployments"]
+    CHG["JSM change requests<br/>(optional)"]
+  end
+  subgraph FORGE["Evyplex Forge app (Runs on Atlassian)"]
+    FW["Framework library<br/>SOC 2 · ISO 27001 · PCI DSS · IEC 62304 templates"]
+    RULE["Evidence rules engine"]
+    TB["Trace chain builder<br/>persisted Cypher queries (asUser)"]
+    GAP["Gap detector<br/>severity + owner"]
+    SNAP["Snapshot service<br/>freeze + SHA-256 hash"]
+    EXP["Export<br/>CSV · JSON · Confluence evidence page · print-to-PDF"]
+    AGT["Rovo agent 'Audit Assistant'"]
+    ST[("Forge SQL<br/>chains · links · gaps · snapshots")]
+    UI["Custom UI<br/>Release dashboard · Issue panel · Controls · Packs"]
+  end
+  AUDITOR(["Auditor / compliance lead"])
+  FW --> RULE
+  REQ & WI & DEV & CHG --> TB --> RULE --> GAP --> ST
+  TB --> ST
+  ST --> SNAP --> EXP --> AUDITOR
+  UI <--> ST
+  AGT <--> ST
+  EXP --> REQ

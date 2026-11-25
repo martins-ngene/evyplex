@@ -1,0 +1,13 @@
+flowchart TB
+  NAV["Jira project sidebar"] --> DASH["S1 Release Evidence Dashboard<br/>jira:projectPage<br/>coverage % · gaps by severity · chains table"]
+  DASH --> CH["S2 Trace Chain view<br/>requirement → PR → review → build → deploy → approval"]
+  DASH --> GAPS["S3 Gaps board<br/>assign · resolve · accept risk w/ justification"]
+  DASH --> PACK["S4 Evidence Packs<br/>freeze snapshot · hash · export"]
+  ISS["Jira issue"] --> PAN["S5 Issue panel<br/>this item's chain, green/red links"]
+  PAN --> CH
+  ADM["Admin"] --> CTRL["S6 Controls & Rules<br/>framework templates · toggle rules · severities"]
+  ADM --> ONB["S7 Onboarding<br/>pick framework · map requirement source · test run"]
+  ROVO["Rovo chat"] --> AA["Audit Assistant agent"]
+  AA -.-> GAPS
+  classDef core fill:#0C66E4,color:#fff,stroke:#0C66E4
+  class DASH,CH,PACK core
