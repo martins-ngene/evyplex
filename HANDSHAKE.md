@@ -1,4 +1,4 @@
-# Evyplex — Backend ↔ Frontend Integration Handshake (`handshake.md`)
+# Evyplex — Backend ↔ Frontend Integration Handshake (`HANDSHAKE.md`)
 
 Everything the Frontend Engineer needs to build and wire **Lane E** (`static/dashboard-ui/`, `static/panel-ui/`, `static/admin-ui/`) and **Lane F** (`site/`) against the Evyplex Forge backend without touching backend internals.
 
@@ -11,8 +11,8 @@ To prevent merge conflicts and satisfy [AGENTS.md](./AGENTS.md), each role edits
 ```text
 evyplex/
 ├── AGENTS.md                        # Mandatory rules & review gates (read first)
-├── handshake.md                     # This BE <-> FE integration guide
-├── todo.md                          # Shared BE + FE task checklist (git-tracked)
+├── HANDSHAKE.md                     # This BE <-> FE integration guide
+├── TODO.md                          # Shared BE + FE task checklist (git-tracked)
 ├── manifest.yml                     # Human-owned Forge manifest (copied from scripts/manifest.template.yml)
 ├── package.json                     # Root backend + test + review-gate scripts
 ├── docs/                            # Human-owned specs (data-contract.md, design-spec.md, screens.md, PLAN.md)

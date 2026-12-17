@@ -1,8 +1,8 @@
-# Evyplex — Shared Build Checklist (`todo.md`)
+# Evyplex — Shared Build Checklist (`TODO.md`)
 
 Shared progress tracker for **Backend Lead (BE)** and **Frontend Engineer (FE)** (plus **Designer (DS)** touchpoints).  
 **Hard deadline:** Dec 22, 2026, 12:00 PM PT (aim to submit on Devpost by Dec 21).  
-**Frontend integration reference:** See [handshake.md](./handshake.md).
+**Frontend integration reference:** See [HANDSHAKE.md](./HANDSHAKE.md).
 
 ---
 
@@ -43,7 +43,7 @@ Shared progress tracker for **Backend Lead (BE)** and **Frontend Engineer (FE)**
 - [ ] Configure each app to output static assets to `static/<app>/build/` with relative base (`base: './'`)
 - [ ] Place panel icon at `static/panel-ui/public/icon.svg` (copied to `static/panel-ui/build/icon.svg`, required by `resource:panel-ui;icon.svg` in manifest)
 - [ ] Enable Forge light/dark theme switching via `view.theme.enable()` (`@forge/bridge`) and use `router.open(url)` for external evidence links
-- [ ] Add typed `invoke` wrapper over `src/shared/types.ts` (see [handshake.md](./handshake.md))
+- [ ] Add typed `invoke` wrapper over `src/shared/types.ts` (see [HANDSHAKE.md](./HANDSHAKE.md))
 
 ### `static/admin-ui/` (`jira:adminPage` — `evyplex-admin`)
 - [ ] **S7 Onboarding Wizard (Must):** 4-step setup (`getSettings`, `listFrameworks`, `previewTestChain`, `saveSettings`) + visible non-certification `DISCLAIMER`
