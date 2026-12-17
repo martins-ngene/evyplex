@@ -1,0 +1,25 @@
+{
+  "name": "evyplex",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Audit-ready evidence for every change, from requirement to release.",
+  "license": "UNLICENSED",
+  "author": "Martins Ngene <martinsngene9@gmail.com>",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "forge lint",
+    "gate:cypher": "node scripts/gates/no-raw-cypher.mjs"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/resolver": "^2.0.2",
+    "@forge/sql": "^4.0.13"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.2.4"
+  }
+}
