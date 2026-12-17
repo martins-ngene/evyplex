@@ -10,7 +10,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "forge lint",
-    "gate:cypher": "node scripts/gates/no-raw-cypher.mjs"
+    "gate:cypher": "node scripts/gates/no-raw-cypher.mjs",
+    "gate:manifest": "node scripts/gates/validate-manifest.mjs",
+    "gate:review": "node scripts/gates/review-gates.mjs",
+    "gates": "npm run gate:cypher && npm run gate:manifest && npm run gate:review"
   },
   "dependencies": {
     "@forge/api": "^8.6.1",
