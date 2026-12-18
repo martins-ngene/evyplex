@@ -24,8 +24,8 @@ const fatalErrors = (result.errors ?? []).filter((e) => {
     return false;
   }
   // When validating scripts/manifest.template.yml before human copies it to ./manifest.yml,
-  // @forge/manifest resolves src/ relative to scripts/ rather than repo root; we verify ./src below.
-  if (!hasRootManifest && /cannot find associated file with name/.test(e.message)) {
+  // @forge/manifest resolves src/ and static/ relative to scripts/ rather than repo root; we verify both against repo root below.
+  if (!hasRootManifest && (/cannot find associated file with name/.test(e.message) || /missing resource 'static\//.test(e.message))) {
     return false;
   }
   return true;
@@ -43,6 +43,17 @@ const content = result.manifestObject?.typedContent;
 if (content?.permissions?.external) {
   console.error('Manifest declares permissions.external egress — violates Runs on Atlassian (RoA) gate.');
   process.exit(1);
+}
+
+// If static UI has been built, verify every declared resource path exists at repo root
+if (existsSync(resolve('static/dashboard-ui/build'))) {
+  for (const res of content?.resources ?? []) {
+    const resPath = resolve(String(res.path));
+    if (!existsSync(resPath)) {
+      console.error(`Missing built resource directory for '${res.key}': ${resPath}`);
+      process.exit(1);
+    }
+  }
 }
 
 // Verify every declared function handler resolves to a real exported symbol in ./src/
