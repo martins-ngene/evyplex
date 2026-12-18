@@ -21,7 +21,13 @@ import type {
 } from '../shared/types';
 import type { AtlassianClient, JiraWorkItemData } from './atlassian';
 import { buildTraceLinks } from './links';
-import { chainIdFor, decodeBatchCursor, encodeBatchCursor, releaseScopeId, validateReleaseScope } from './scope';
+import {
+  chainIdFor,
+  decodeBatchCursorFull,
+  encodeBatchCursor,
+  releaseScopeId,
+  validateReleaseScope,
+} from './scope';
 import { fetchTwgEvidenceForWorkItems, type TwgClient, type TwgWorkItemBundle } from './twg';
 
 export const MAX_BATCH_SIZE = 10;
@@ -127,7 +133,7 @@ export async function buildChainsBatch(
   const ttlMs = deps.cacheTtlMs ?? DEFAULT_CACHE_TTL_MS;
   const scope = validateReleaseScope(input.scope);
   const releaseId = releaseScopeId(scope);
-  const offset = decodeBatchCursor(input.cursor);
+  const { offset, pageToken } = decodeBatchCursorFull(input.cursor);
 
   await releaseRepo.ensure(deps.db, releaseId, scope, now);
   const settings = await loadEffectiveSettings(deps.db, scope.projectKey);
@@ -138,7 +144,13 @@ export async function buildChainsBatch(
   };
 
   // Fetch at most MAX_BATCH_SIZE (10) work items from Jira asUser
-  const searchPage = await deps.atlassian.searchScopeWorkItems(scope, offset, MAX_BATCH_SIZE, settings);
+  const searchPage = await deps.atlassian.searchScopeWorkItems(
+    scope,
+    offset,
+    MAX_BATCH_SIZE,
+    settings,
+    pageToken,
+  );
   const batchItems = searchPage.items.slice(0, MAX_BATCH_SIZE);
 
   // Check per-work-item cache unless forceRebuild is true
@@ -232,8 +244,10 @@ export async function buildChainsBatch(
   );
 
   const nextOffset = offset + batchItems.length;
-  const hasMore = batchItems.length > 0 && nextOffset < searchPage.totalCount;
-  const nextCursor = hasMore ? encodeBatchCursor(nextOffset) : null;
+  const hasMore =
+    batchItems.length > 0 &&
+    (Boolean(searchPage.nextPageToken) || nextOffset < searchPage.totalCount);
+  const nextCursor = hasMore ? encodeBatchCursor(nextOffset, searchPage.nextPageToken) : null;
 
   await releaseRepo.markBuilt(deps.db, releaseId, searchPage.totalCount, now);
   const overview = await loadReleaseOverview(deps.db, scope);

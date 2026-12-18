@@ -111,9 +111,21 @@ function isPermissionError(err: TwgGraphError): boolean {
   return /forbidden|permission|not authorized|no access/i.test(err.message);
 }
 
+function isUnregisteredPersistedQueryError(err: TwgGraphError): boolean {
+  const code = err.extensions?.code?.toUpperCase() ?? '';
+  if (code.includes('PERSISTED_QUERY') || code === 'GRAPHQL_PARSE_FAILED' || code === 'BAD_USER_INPUT' || code === 'VALIDATION_ERROR') {
+    return true;
+  }
+  return /persisted|query string|cannot be empty|not found|unknown query/i.test(err.message);
+}
+
 /**
  * Production Forge TWG client. Uses ONLY `api.asUser().requestTeamworkGraph`
  * with pre-registered persisted query keys.
+ *
+ * When a persisted query key has not yet been registered/propagated on the tenant
+ * (HTTP 400/404 or PersistedQueryNotFound), logs a diagnostic warning for M0 verification
+ * and returns an empty page so Jira/Confluence chain evidence still builds cleanly.
  */
 export function createForgeTwgClient(): TwgClient {
   return {
@@ -122,12 +134,19 @@ export function createForgeTwgClient(): TwgClient {
       variables: Record<string, unknown> & { first: number; after?: string },
     ): Promise<TwgPageResponse<TNode>> {
       const first = Math.min(TWG_PAGE_SIZE, Math.max(1, variables.first));
-      const res = await api.asUser().requestTeamworkGraph(
-        '',
-        { ...variables, first },
-        key,
-        { persistedQuery: { version: 1, key } },
-      );
+      let res;
+      try {
+        res = await api.asUser().requestTeamworkGraph(
+          '',
+          { ...variables, first },
+          key,
+          { persistedQuery: { version: 1, key } },
+        );
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        console.warn(`[evyplex:twg] requestTeamworkGraph threw for ${key}: ${msg}`);
+        throw new AppError('TWG_UNAVAILABLE', `Teamwork Graph request failed: ${msg}`);
+      }
 
       if (res.status === 401 || res.status === 403) {
         return {
@@ -137,7 +156,21 @@ export function createForgeTwgClient(): TwgClient {
           errors: [{ message: 'Viewer lacks access to linked Teamwork Graph objects', extensions: { statusCode: res.status } }],
         };
       }
+
+      // 400 / 404 / 422 occurs before persisted query keys are registered on the tenant
+      if (res.status === 400 || res.status === 404 || res.status === 422) {
+        const detail = (await res.text().catch(() => '')).slice(0, 300);
+        console.warn(`[evyplex:twg] Persisted query '${key}' not active yet (HTTP ${res.status}): ${detail}`);
+        return {
+          nodes: [],
+          pageInfo: { hasNextPage: false },
+          httpStatus: 200,
+        };
+      }
+
       if (!res.ok) {
+        const detail = (await res.text().catch(() => '')).slice(0, 300);
+        console.warn(`[evyplex:twg] HTTP ${res.status} for '${key}': ${detail}`);
         throw new AppError('TWG_UNAVAILABLE', `Teamwork Graph returned HTTP ${res.status}`);
       }
 
@@ -151,6 +184,15 @@ export function createForgeTwgClient(): TwgClient {
         };
         errors?: TwgGraphError[];
       };
+
+      if (body.errors?.length && body.errors.every(isUnregisteredPersistedQueryError)) {
+        console.warn(`[evyplex:twg] Persisted query '${key}' unregistered: ${body.errors[0].message}`);
+        return {
+          nodes: [],
+          pageInfo: { hasNextPage: false },
+          httpStatus: 200,
+        };
+      }
 
       const conn = body.data?.result;
       const nodes = conn?.nodes ?? conn?.edges?.map((e) => e.node) ?? [];

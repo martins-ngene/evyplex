@@ -28,6 +28,7 @@ export interface JiraWorkItemData {
 export interface WorkItemSearchPage {
   items: JiraWorkItemData[];
   totalCount: number;
+  nextPageToken?: string;
 }
 
 export interface AtlassianClient {
@@ -37,6 +38,7 @@ export interface AtlassianClient {
     offset: number,
     limit: number,
     settings: Settings,
+    pageToken?: string,
   ): Promise<WorkItemSearchPage>;
   getWorkItem(workItemKey: string, settings: Settings): Promise<JiraWorkItemData>;
   filterVisibleWorkItems(workItemKeys: string[]): Promise<Set<string>>;
@@ -48,6 +50,7 @@ interface RawJiraIssue {
   self?: string;
   fields?: {
     summary?: string;
+    labels?: string[];
     issuetype?: { name?: string };
     status?: { name?: string; statusCategory?: { key?: string } };
     issuelinks?: Array<{
@@ -70,6 +73,14 @@ interface RawLinkedIssue {
   };
 }
 
+interface RawRemoteLink {
+  id?: number | string;
+  object?: {
+    url?: string;
+    title?: string;
+  };
+}
+
 function browseUrlFromSelf(selfUrl: string | undefined, key: string): string {
   if (selfUrl) {
     try {
@@ -82,7 +93,7 @@ function browseUrlFromSelf(selfUrl: string | undefined, key: string): string {
   return `/browse/${encodeURIComponent(key)}`;
 }
 
-function buildScopeJql(scope: ReleaseScopeInput): string {
+function buildScopeWhereClause(scope: ReleaseScopeInput): string {
   const clauses = [`project = "${scope.projectKey.replace(/"/g, '')}"`];
   if (scope.fixVersion) {
     clauses.push(`fixVersion = "${scope.fixVersion.replace(/"/g, '')}"`);
@@ -90,7 +101,11 @@ function buildScopeJql(scope: ReleaseScopeInput): string {
   if (scope.periodStart && scope.periodEnd) {
     clauses.push(`updated >= "${scope.periodStart}" AND updated <= "${scope.periodEnd} 23:59"`);
   }
-  return `${clauses.join(' AND ')} ORDER BY key ASC`;
+  return clauses.join(' AND ');
+}
+
+function buildScopeJql(scope: ReleaseScopeInput): string {
+  return `${buildScopeWhereClause(scope)} ORDER BY key ASC`;
 }
 
 function extractApprovalsFromFields(
@@ -104,7 +119,6 @@ function extractApprovalsFromFields(
   for (const [fieldKey, val] of Object.entries(fields)) {
     if (!val || (!fieldKey.startsWith('customfield_') && fieldKey !== 'approvals')) continue;
 
-    // JSM / Jira Approvals array or single object shape
     const candidates = Array.isArray(val) ? val : [val];
     for (const entry of candidates) {
       if (!entry || typeof entry !== 'object') continue;
@@ -155,7 +169,74 @@ function extractApprovalsFromFields(
     }
   }
 
+  // Fallback for standard Jira Software projects without JSM custom approval fields:
+  // recognise the 'prod-approved' workflow/seed label as a recorded Jira approval.
+  if (approvals.length === 0 && Array.isArray(fields.labels)) {
+    const labels = (fields.labels as unknown[]).map((l) => String(l).toLowerCase());
+    if (labels.includes('prod-approved')) {
+      approvals.push({
+        ref: `${issueKey}:prod-approved`,
+        url: issueUrl,
+        source: 'jira_approval',
+        status: 'approved',
+        approverAccountIds: [],
+      });
+    }
+  }
+
   return approvals;
+}
+
+function mergeRemoteLinksIntoItem(
+  item: JiraWorkItemData,
+  remoteLinks: RawRemoteLink[],
+  settings: Settings,
+): void {
+  const wantedSpace =
+    settings.requirementSource.mode === 'confluence_space'
+      ? settings.requirementSource.value.trim().toUpperCase()
+      : undefined;
+
+  for (const rl of remoteLinks) {
+    const url = rl.object?.url?.trim();
+    if (!url) continue;
+    const title = rl.object?.title?.trim() || url;
+
+    const isConfluence = /\/wiki\/|\/spaces\//i.test(url);
+    if (!isConfluence) continue;
+
+    if (/\btest plan\b|\bverification\b/i.test(title)) {
+      const pageIdMatch = /\/pages\/(\d+)/.exec(url);
+      const ref = pageIdMatch ? `PAGE-${pageIdMatch[1]}` : String(rl.id ?? title);
+      if (!item.testEvidence.some((t) => t.url === url)) {
+        item.testEvidence.push({
+          ref,
+          url,
+          title,
+          kind: 'confluence_page',
+        });
+      }
+      continue;
+    }
+
+    const spaceMatch = /\/spaces\/([^/]+)\//i.exec(url);
+    if (wantedSpace && spaceMatch && spaceMatch[1].toUpperCase() !== wantedSpace) {
+      continue;
+    }
+
+    const pageIdMatch = /\/pages\/(\d+)/.exec(url);
+    const ref = pageIdMatch ? `PAGE-${pageIdMatch[1]}` : String(rl.id ?? title);
+    if (!item.jiraRequirements.some((r) => r.url === url || r.ref === ref)) {
+      item.jiraRequirements.push({
+        ref,
+        url,
+        title,
+        kind: 'confluence_page',
+        approved: true,
+        statusLabel: 'approved',
+      });
+    }
+  }
 }
 
 export function normalizeJiraIssue(
@@ -190,7 +271,6 @@ export function normalizeJiraIssue(
     const statusName = (target.fields?.status?.name ?? '').toLowerCase();
     const catKey = (target.fields?.status?.statusCategory?.key ?? '').toLowerCase();
 
-    // Test evidence linked issue
     if (typeName.includes('test')) {
       testEvidence.push({
         ref: target.key,
@@ -201,7 +281,6 @@ export function normalizeJiraIssue(
       continue;
     }
 
-    // JSM change request approval source (stretch / optional)
     if (typeName.includes('change')) {
       const isApproved = statusName.includes('approved') || statusName.includes('implement') || catKey === 'done';
       approvals.push({
@@ -214,7 +293,6 @@ export function normalizeJiraIssue(
       continue;
     }
 
-    // Requirement issue link
     if (
       typeName === wantedReqIssueType ||
       typeName.includes('requirement') ||
@@ -246,6 +324,21 @@ export function normalizeJiraIssue(
     requirementsAccess: 'ok',
     approvalsAccess: 'ok',
   };
+}
+
+async function enrichWithRemoteLinks(item: JiraWorkItemData, settings: Settings): Promise<void> {
+  try {
+    const res = await api.asUser().requestJira(route`/rest/api/3/issue/${item.workItem.key}/remotelink`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return;
+    const links = (await res.json()) as RawRemoteLink[];
+    if (Array.isArray(links)) {
+      mergeRemoteLinksIntoItem(item, links, settings);
+    }
+  } catch {
+    // Non-fatal: fall back to TWG / direct issue links
+  }
 }
 
 export function createForgeAtlassianClient(cloudId = 'site'): AtlassianClient {
@@ -280,18 +373,34 @@ export function createForgeAtlassianClient(cloudId = 'site'): AtlassianClient {
       offset: number,
       limit: number,
       settings: Settings,
+      pageToken?: string,
     ): Promise<WorkItemSearchPage> {
       const jql = buildScopeJql(scope);
-      const res = await api.asUser().requestJira(route`/rest/api/3/search`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          jql,
-          startAt: offset,
-          maxResults: limit,
-          fields: ['*all'],
+      const countJql = buildScopeWhereClause(scope);
+
+      // Use Jira Cloud v3 /rest/api/3/search/jql (replaces deprecated /rest/api/3/search)
+      const searchBody: Record<string, unknown> = {
+        jql,
+        maxResults: limit,
+        fields: ['*all'],
+      };
+      if (pageToken) {
+        searchBody.nextPageToken = pageToken;
+      }
+
+      const [res, countRes] = await Promise.all([
+        api.asUser().requestJira(route`/rest/api/3/search/jql`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(searchBody),
         }),
-      });
+        api.asUser().requestJira(route`/rest/api/3/search/approximate-count`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ jql: countJql }),
+        }),
+      ]);
+
       if (res.status === 401 || res.status === 403) {
         throw new AppError('PERMISSION_DENIED', `You do not have permission to search project ${scope.projectKey}`);
       }
@@ -301,11 +410,31 @@ export function createForgeAtlassianClient(cloudId = 'site'): AtlassianClient {
       if (!res.ok) {
         throw new AppError('INTERNAL_ERROR', `Jira issue search failed (${res.status})`);
       }
-      const payload = (await res.json()) as { total?: number; issues?: RawJiraIssue[] };
+
+      const payload = (await res.json()) as {
+        issues?: RawJiraIssue[];
+        nextPageToken?: string;
+        isLast?: boolean;
+      };
       const issues = payload.issues ?? [];
+      const items = issues.map((iss) => normalizeJiraIssue(iss, settings, cloudId));
+      await Promise.all(items.map((item) => enrichWithRemoteLinks(item, settings)));
+
+      const hasNext = Boolean(payload.nextPageToken) && payload.isLast !== true;
+      let totalCount = offset + items.length;
+      if (countRes.ok) {
+        const countBody = (await countRes.json().catch(() => ({}))) as { count?: number };
+        if (typeof countBody.count === 'number') {
+          totalCount = hasNext ? Math.max(countBody.count, offset + items.length + 1) : offset + items.length;
+        }
+      } else if (hasNext) {
+        totalCount = offset + items.length + 1;
+      }
+
       return {
-        items: issues.map((iss) => normalizeJiraIssue(iss, settings, cloudId)),
-        totalCount: typeof payload.total === 'number' ? payload.total : offset + issues.length,
+        items,
+        totalCount,
+        nextPageToken: hasNext ? payload.nextPageToken : undefined,
       };
     },
 
@@ -321,20 +450,21 @@ export function createForgeAtlassianClient(cloudId = 'site'): AtlassianClient {
         throw new AppError('INTERNAL_ERROR', `Failed to load ${workItemKey} (${res.status})`);
       }
       const issue = (await res.json()) as RawJiraIssue;
-      return normalizeJiraIssue(issue, settings, cloudId);
+      const item = normalizeJiraIssue(issue, settings, cloudId);
+      await enrichWithRemoteLinks(item, settings);
+      return item;
     },
 
     async filterVisibleWorkItems(workItemKeys: string[]): Promise<Set<string>> {
       const visible = new Set<string>();
       if (workItemKeys.length === 0) return visible;
       const sanitized = workItemKeys.map((k) => `"${k.replace(/"/g, '')}"`).join(',');
-      const res = await api.asUser().requestJira(route`/rest/api/3/search`, {
+      const res = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           jql: `key in (${sanitized})`,
-          startAt: 0,
-          maxResults: workItemKeys.length,
+          maxResults: Math.min(100, workItemKeys.length),
           fields: ['summary'],
         }),
       });

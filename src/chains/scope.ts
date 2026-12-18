@@ -68,19 +68,37 @@ export function releaseScopeId(raw: ReleaseScopeInput): string {
 export const chainIdFor = (releaseId: string, workItemKey: string): string =>
   `${releaseId}|${workItemKey.trim().toUpperCase()}`;
 
-export function encodeBatchCursor(offset: number): string {
+export interface DecodedBatchCursor {
+  offset: number;
+  pageToken?: string;
+}
+
+export function encodeBatchCursor(offset: number, pageToken?: string): string {
   if (!Number.isInteger(offset) || offset < 0) {
     throw new AppError('VALIDATION_ERROR', 'Invalid batch offset', 'cursor');
   }
-  return Buffer.from(JSON.stringify({ offset }), 'utf8').toString('base64url');
+  return Buffer.from(
+    JSON.stringify(pageToken ? { offset, pageToken } : { offset }),
+    'utf8',
+  ).toString('base64url');
 }
 
 export function decodeBatchCursor(cursor?: string | null): number {
-  if (!cursor) return 0;
+  return decodeBatchCursorFull(cursor).offset;
+}
+
+export function decodeBatchCursorFull(cursor?: string | null): DecodedBatchCursor {
+  if (!cursor) return { offset: 0 };
   try {
-    const parsed = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')) as { offset?: unknown };
+    const parsed = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')) as {
+      offset?: unknown;
+      pageToken?: unknown;
+    };
     if (typeof parsed.offset === 'number' && Number.isInteger(parsed.offset) && parsed.offset >= 0) {
-      return parsed.offset;
+      return {
+        offset: parsed.offset,
+        pageToken: typeof parsed.pageToken === 'string' && parsed.pageToken ? parsed.pageToken : undefined,
+      };
     }
   } catch {
     // fall through
