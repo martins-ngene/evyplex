@@ -1,0 +1,298 @@
+/* Scope the palette to the public page. Forge owns its own color scheme. */
+main[data-screen="home"] {
+  color-scheme: light dark;
+  --sky: light-dark(#fff, #0c1120);
+  --ink: light-dark(#101214, #f1f5ff);
+  --purple: light-dark(#aa50dc, #d594ff);
+  --blue: light-dark(#1868db, #8dbaff);
+  --line: light-dark(#dcdfe4, #303c54);
+  --panel: light-dark(#fff, #172136);
+  --muted: light-dark(#58636c, #afbdd4);
+  --recess: light-dark(#f7f8f9, #10192b);
+  --ring: light-dark(#dfc0ee, #493864);
+  background: var(--sky);
+  color: var(--ink);
+}
+main[data-screen="home"]:has(.theme-toggle[data-theme="dark"]) {
+  color-scheme: dark;
+}
+main[data-screen="home"]:has(.theme-toggle[data-theme="light"]) {
+  color-scheme: light;
+}
+.landing-ink {
+  color: var(--ink);
+}
+.landing-purple {
+  color: var(--purple);
+}
+.landing-blue {
+  color: var(--blue);
+}
+.landing-muted {
+  color: var(--muted);
+}
+.landing-card {
+  background-color: var(--panel);
+}
+.landing-recess {
+  background-color: var(--recess);
+}
+.landing-border {
+  border-color: var(--line);
+}
+.landing-tint {
+  background-color: light-dark(#e9f2ff, #1e365d);
+}
+.landing-red {
+  color: light-dark(#c9372c, #ff9c94);
+}
+.landing-error {
+  background-color: light-dark(#fffafa, #41232c);
+}
+.landing-end {
+  background-color: light-dark(#f6eafa, #201831);
+}
+#hero-copy > div:first-child > div {
+  border-color: light-dark(#b3d4ff, #375180);
+}
+#hero-copy > div:first-child .landing-card {
+  background: white;
+}
+#hero-copy [data-action^="story"][aria-pressed="true"] p {
+  color: var(--blue);
+}
+#hero-copy [data-action^="story"][aria-pressed="false"] p {
+  color: var(--muted);
+}
+#hero-preview .landing-card .landing-blue {
+  color: var(--blue);
+}
+#hero-preview [class~="bg-[#ffeceb]"] {
+  background: light-dark(#ffeceb, #552a31);
+}
+#hero-preview [class~="bg-[#dceae4]"] {
+  color: #101214;
+}
+#header .theme-toggle {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--panel);
+  transition:
+    transform 0.3s,
+    background-color 0.2s;
+}
+#header .theme-toggle:hover {
+  transform: rotate(15deg);
+  background: var(--recess);
+}
+.theme-toggle .sun {
+  display: none;
+}
+.theme-toggle[data-theme="dark"] .sun {
+  display: block;
+}
+.theme-toggle[data-theme="dark"] .moon {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  .theme-toggle:not([data-theme]) .sun {
+    display: block;
+  }
+  .theme-toggle:not([data-theme]) .moon {
+    display: none;
+  }
+}
+.hero-sky {
+  background: linear-gradient(var(--sky) 60%, var(--recess));
+}
+.hero-motion {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.hero-motion canvas {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 65%;
+  mask-image: linear-gradient(transparent, #000 24%);
+  opacity: 0.83;
+}
+.orb {
+  position: absolute;
+  transition: translate 1.35s cubic-bezier(0.18, 0.7, 0.24, 1);
+  translate: var(--follow-x, 0px) var(--follow-y, 0px);
+  animation: float-blob 17s ease-in-out infinite alternate paused;
+  border-radius: 43% 57% 60% 40% / 39% 62% 38% 61%;
+}
+.hero-motion[data-running] .orb {
+  animation-play-state: running;
+}
+.violet {
+  width: 25%;
+  aspect-ratio: 1;
+  left: -10%;
+  top: 12%;
+  background: linear-gradient(135deg, #ad50e7, #cd83ff 65%, #869bff);
+  opacity: 0.16;
+}
+.azure {
+  width: 16%;
+  aspect-ratio: 1;
+  right: -4%;
+  top: 10%;
+  border: 23px solid #609cff;
+  opacity: 0.17;
+  animation-duration: 21s;
+  animation-delay: -9s;
+  animation-direction: alternate-reverse;
+  translate: calc(var(--follow-x, 0px) * 0.73) calc(var(--follow-y, 0px) * 1.22);
+}
+.glow {
+  width: 56%;
+  height: 46%;
+  top: 0;
+  left: 22%;
+  background: radial-gradient(ellipse, #81a9ff, #cb82ff55 42%, transparent 70%);
+  opacity: 0.13;
+  animation-duration: 13s;
+  animation-delay: -4s;
+}
+@keyframes float-blob {
+  0% {
+    transform: rotate(-12deg) translate3d(0, -12px, 0);
+    filter: hue-rotate(0deg);
+  }
+  35% {
+    border-radius: 62% 38% 38% 62% / 55% 42% 58% 45%;
+    transform: translate3d(24px, 36px, 0) rotate(20deg) scale(1.06);
+    filter: hue-rotate(40deg);
+  }
+  70% {
+    border-radius: 35% 65% 56% 44% / 60% 54% 46% 40%;
+    transform: translate3d(-22px, 14px, 0) rotate(50deg) scale(0.95);
+    filter: hue-rotate(-38deg);
+  }
+  100% {
+    border-radius: 50% 50% 64% 36% / 37% 52% 48% 63%;
+    transform: translate3d(13px, -22px, 0) rotate(92deg) scale(1.11);
+    filter: hue-rotate(22deg);
+  }
+}
+#calltoaction .orbit {
+  border-color: var(--ring);
+  box-shadow:
+    0 0 0 65px light-dark(#f1dff7, #2b2040),
+    0 0 0 66px var(--ring),
+    0 0 0 130px light-dark(#f6eafa, #201831),
+    0 0 0 131px var(--ring);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit {
+    animation: breathe 11s ease-in-out infinite alternate;
+  }
+  .coverage-wave {
+    animation: pulse-out 7s ease-out infinite;
+  }
+  .coverage-wave + .coverage-wave {
+    animation-delay: -3.5s;
+  }
+  #features [data-part="Article"],
+  #frameworks [data-part="Article"] {
+    transition: translate 0.3s;
+  }
+  #frameworks [data-part="Article"]:hover {
+    translate: 0 -3px;
+  }
+}
+@keyframes breathe {
+  to {
+    scale: 1.08;
+    translate: 10px -10px;
+  }
+}
+@keyframes pulse-out {
+  0% {
+    scale: 0.62;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    scale: 1.38;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  #header .theme-toggle {
+    transition: none;
+    animation: none;
+  }
+  #header .theme-toggle:hover {
+    transform: none;
+  }
+}
+@media (width<760px) {
+  .violet {
+    width: 44%;
+    left: -26%;
+    top: 11%;
+  }
+  .azure {
+    width: 30%;
+    border-width: 12px;
+    right: -18%;
+    top: 5%;
+  }
+  .glow {
+    width: 100%;
+    left: 0;
+  }
+  .hero-motion canvas {
+    height: 48%;
+  }
+  #header .theme-toggle {
+    width: 32px;
+    height: 32px;
+    margin-right: 4px;
+  }
+}
+@media (width<390px) {
+  #header a[href="/dashboard"] {
+    display: none;
+  }
+}
+.coverage-score {
+  background:
+    radial-gradient(closest-side, var(--panel) 78%, transparent 81%),
+    conic-gradient(#3487ff 89%, var(--line) 0);
+}
+@media (width<365px) {
+  #hero-copy > div:nth-child(4) {
+    gap: 6px;
+  }
+  #hero-copy > div:nth-child(4) a {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  #hero-copy > div:nth-child(4) a p {
+    font-size: 10px;
+  }
+  #hero-copy > div:nth-child(4) a > div {
+    display: none;
+  }
+  #hero-preview {
+    top: calc(370px + 20vw);
+  }
+  #hero {
+    height: calc(490px + 45vw) !important;
+  }
+}

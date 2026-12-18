@@ -1,0 +1,8 @@
+{
+  "name": "@evyplex/panel-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm --prefix ../dashboard-ui run build -- ../panel-ui"
+  }
+}
