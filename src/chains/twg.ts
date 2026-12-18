@@ -111,12 +111,11 @@ function isPermissionError(err: TwgGraphError): boolean {
   return /forbidden|permission|not authorized|no access/i.test(err.message);
 }
 
-function isUnregisteredPersistedQueryError(err: TwgGraphError): boolean {
+function isServerOutageError(err: TwgGraphError): boolean {
   const code = err.extensions?.code?.toUpperCase() ?? '';
-  if (code.includes('PERSISTED_QUERY') || code === 'GRAPHQL_PARSE_FAILED' || code === 'BAD_USER_INPUT' || code === 'VALIDATION_ERROR') {
-    return true;
-  }
-  return /persisted|query string|cannot be empty|not found|unknown query/i.test(err.message);
+  const status = err.extensions?.statusCode ?? 0;
+  if (status >= 500) return true;
+  return code === 'INTERNAL_SERVER_ERROR' || code === 'SERVICE_UNAVAILABLE' || code === 'GATEWAY_TIMEOUT';
 }
 
 /**
@@ -185,11 +184,25 @@ export function createForgeTwgClient(): TwgClient {
         errors?: TwgGraphError[];
       };
 
-      if (body.errors?.length && body.errors.every(isUnregisteredPersistedQueryError)) {
-        console.warn(`[evyplex:twg] Persisted query '${key}' unregistered: ${body.errors[0].message}`);
+      if (body.errors?.length) {
+        console.warn(`[evyplex:twg] GraphQL errors for '${key}': ${JSON.stringify(body.errors).slice(0, 400)}`);
+        if (body.errors.some(isPermissionError)) {
+          return {
+            nodes: [],
+            pageInfo: { hasNextPage: false },
+            errors: body.errors,
+            httpStatus: 403,
+          };
+        }
+        if (body.errors.some(isServerOutageError)) {
+          throw new AppError('TWG_UNAVAILABLE', body.errors[0].message);
+        }
+        // Unregistered persisted query / schema mismatch on HTTP 200: degrade gracefully to empty TWG nodes
+        const connFallback = body.data?.result;
+        const partialNodes = connFallback?.nodes ?? connFallback?.edges?.map((e) => e.node) ?? [];
         return {
-          nodes: [],
-          pageInfo: { hasNextPage: false },
+          nodes: partialNodes,
+          pageInfo: connFallback?.pageInfo ?? { hasNextPage: false },
           httpStatus: 200,
         };
       }

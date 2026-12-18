@@ -382,7 +382,7 @@ export function createForgeAtlassianClient(cloudId = 'site'): AtlassianClient {
       const searchBody: Record<string, unknown> = {
         jql,
         maxResults: limit,
-        fields: ['*all'],
+        fields: ['*navigable'],
       };
       if (pageToken) {
         searchBody.nextPageToken = pageToken;
