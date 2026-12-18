@@ -32,7 +32,6 @@ Atlassian Forge app for [Codegeist 2026](https://codegeist2026.devpost.com/).
 | [twg-queries.md](docs/twg-queries.md) | Persisted & curated Teamwork Graph queries |
 | [snapshot-spec.md](docs/snapshot-spec.md) | Canonical JSON & SHA-256 snapshot spec |
 | [checklists.md](docs/checklists.md) | Build, security, QA, Devpost checklists |
-| [demo-script.md](docs/demo-script.md) | Video script |
 | [diagrams/](docs/diagrams) | PNGs + Mermaid sources |
 
 ## Status
