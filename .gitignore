@@ -4,6 +4,7 @@ build/
 .forge/
 .env
 .env.*
+!.env.example
 *.log
 *.tsbuildinfo
 .DS_Store

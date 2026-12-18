@@ -28,6 +28,13 @@
  *   JIRA_APPROVAL_FIELD_ID   Optional customfield_XXXXX for pre-populating Jira approvals
  */
 
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+if (existsSync(resolve('.env')) && typeof process.loadEnvFile === 'function') {
+  process.loadEnvFile(resolve('.env'));
+}
+
 const FINTECH_FEATURES = [
   'Idempotent settlement webhook retry queue',
   'SEPA Instant payout cutoff validation',
@@ -85,10 +92,13 @@ export function buildLumenPayPlan() {
     };
   });
 
+  const projectKey = process.env.JIRA_PROJECT_KEY?.trim() || 'PAY';
+  const confluenceSpaceKey = process.env.CONFLUENCE_SPACE_KEY?.trim() || 'PAYREQ';
+
   return {
-    projectKey: 'PAY',
+    projectKey,
     fixVersion: '2.4',
-    confluenceSpaceKey: 'PAYREQ',
+    confluenceSpaceKey,
     totalWorkItems: workItems.length,
     expectedInitialCoveragePercent: 89.5,
     expectedInitialGaps: [
