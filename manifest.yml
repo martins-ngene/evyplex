@@ -1,0 +1,203 @@
+# Evyplex Forge Manifest Template (Human-owned target: ./manifest.yml)
+# Per AGENTS.md, manifest.yml and scopes are owned and reviewed by humans.
+# Usage:
+#   1. cp scripts/manifest.template.yml manifest.yml
+#   2. Review permissions.scopes (minimal Jira, Confluence & Teamwork Graph scopes; zero external egress for Runs on Atlassian)
+#   3. forge register   # replaces the placeholder app.id ARI with your registered Forge app ARI
+#   4. npm run gate:manifest && forge lint
+
+modules:
+  sql:
+    - key: main
+      engine: mysql
+
+  jira:projectPage:
+    - key: evidence-dashboard
+      resource: dashboard-ui
+      resolver:
+        function: main-resolver
+      title: Release Evidence
+
+  jira:issuePanel:
+    - key: item-evidence
+      resource: panel-ui
+      resolver:
+        function: main-resolver
+      title: Change Evidence
+      icon: resource:panel-ui;icon.svg
+
+  jira:adminPage:
+    - key: evyplex-admin
+      resource: admin-ui
+      resolver:
+        function: main-resolver
+      title: Evyplex Controls & Rules
+
+  rovo:agent:
+    - key: audit-assistant
+      name: Evyplex Audit Assistant
+      description: Answers questions about change-management evidence chains, open
+        gaps, accepted risks, and frozen snapshots.
+      prompt: >
+        You are the Evyplex Audit Assistant for software teams in regulated
+        industries. Answer questions about change-management evidence chains,
+        open gaps, accepted risks, and frozen snapshots using only the
+        find-gaps, explain-chain, and coverage-summary actions. Cite specific
+        Jira work item keys, rule IDs, and evidence URLs. Never claim that a
+        team, release, or system is compliant or certified; state coverage
+        against configured evidence rules and remind users that Evyplex does not
+        replace an auditor's judgement. If a link status is no_access, explain
+        that the user lacks access rather than calling evidence missing.
+      conversationStarters:
+        - Which changes in release 2.4 have open critical gaps?
+        - Explain the evidence chain for PAY-101
+        - Summarise evidence coverage and the latest frozen snapshot for project
+          PAY
+      actions:
+        - find-gaps
+        - explain-chain
+        - coverage-summary
+
+  action:
+    - key: find-gaps
+      name: Find Evidence Gaps
+      function: rovo-find-gaps
+      actionVerb: GET
+      description: Find change-management evidence gaps for a Jira project release or
+        audit period filtered by rule, severity, or status.
+      inputs:
+        projectKey:
+          title: Project Key
+          type: string
+          required: true
+          description: Jira project key such as PAY.
+        fixVersion:
+          title: Fix Version
+          type: string
+          required: false
+          description: Optional Jira release / fixVersion name such as 2.4.
+        periodStart:
+          title: Period Start
+          type: string
+          required: false
+          description: Optional audit period start date in YYYY-MM-DD format.
+        periodEnd:
+          title: Period End
+          type: string
+          required: false
+          description: Optional audit period end date in YYYY-MM-DD format.
+        ruleId:
+          title: Rule ID
+          type: string
+          required: false
+          description: Optional rule filter (R-REQ, R-PR, R-REVIEW, R-BUILD, R-DEPLOY,
+            R-APPROVAL, R-WINDOW, R-TEST-EVIDENCE).
+        severity:
+          title: Severity
+          type: string
+          required: false
+          description: Optional severity filter (critical, high, medium, low).
+        status:
+          title: Gap Status
+          type: string
+          required: false
+          description: Optional gap status filter (open, accepted_risk, resolved).
+
+    - key: explain-chain
+      name: Explain Work Item Evidence Chain
+      function: rovo-explain-chain
+      actionVerb: GET
+      description: Explain the requirement-to-deployment evidence chain and any open
+        gaps for a single Jira work item.
+      inputs:
+        workItemKey:
+          title: Work Item Key
+          type: string
+          required: true
+          description: Jira issue key such as PAY-101.
+        frameworkId:
+          title: Framework ID
+          type: string
+          required: false
+          description: Optional framework template ID (soc2-cc8, iso27001-a8, pcidss-6,
+            iec62304).
+
+    - key: coverage-summary
+      name: Get Release Coverage Summary
+      function: rovo-coverage-summary
+      actionVerb: GET
+      description: Retrieve the evidence coverage percentage, per-rule breakdown, and
+        latest frozen SHA-256 snapshot for a release or audit period.
+      inputs:
+        projectKey:
+          title: Project Key
+          type: string
+          required: true
+          description: Jira project key such as PAY.
+        fixVersion:
+          title: Fix Version
+          type: string
+          required: false
+          description: Optional Jira release / fixVersion name such as 2.4.
+        periodStart:
+          title: Period Start
+          type: string
+          required: false
+          description: Optional audit period start date in YYYY-MM-DD format.
+        periodEnd:
+          title: Period End
+          type: string
+          required: false
+          description: Optional audit period end date in YYYY-MM-DD format.
+        frameworkId:
+          title: Framework ID
+          type: string
+          required: false
+          description: Optional framework template ID (soc2-cc8, iso27001-a8, pcidss-6,
+            iec62304).
+
+  trigger:
+    - key: schema-lifecycle
+      function: lifecycle-fn
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+
+  function:
+    - key: main-resolver
+      handler: index.resolverHandler
+    - key: lifecycle-fn
+      handler: index.lifecycleHandler
+    - key: rovo-find-gaps
+      handler: index.findGapsRovoHandler
+    - key: rovo-explain-chain
+      handler: index.explainChainRovoHandler
+    - key: rovo-coverage-summary
+      handler: index.coverageSummaryRovoHandler
+
+resources:
+  - key: dashboard-ui
+    path: static/dashboard-ui/build
+  - key: panel-ui
+    path: static/panel-ui/build
+  - key: admin-ui
+    path: static/admin-ui/build
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:space:confluence
+    - write:page:confluence
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+    - read:graph:pull-request:external
+    - read:graph:build:external
+    - read:graph:deployment:external
+    - read:graph:commit:external
+
+app:
+  runtime:
+    name: nodejs22.x
+    memoryMB: 512
+  id: ari:cloud:ecosystem::app/b2f45efb-3e0f-4314-acf8-aa14aa9e3928
