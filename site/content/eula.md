@@ -1,7 +1,5 @@
 # End-User Licence Agreement (`evyplex.xyz/eula`)
 
-> **Human review required before Marketplace submission (AGENTS.md):** Review governing law, licensor legal name, and liability caps before publishing on `evyplex.xyz/eula`.
-
 **Effective date:** December 2026
 
 ## 1. Licence Grant
@@ -30,4 +28,4 @@ Customer may terminate this Agreement at any time by uninstalling Evyplex from C
 
 ## 7. Contact
 
-Questions regarding these terms may be sent to `support@evyplex.xyz`.
+Questions regarding these terms may be sent to `martinsngene9@gmail.com`.

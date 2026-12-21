@@ -1,7 +1,5 @@
 # Evyplex Documentation
 
-> **Human review note:** Drafted for `evyplex.xyz/docs`. Review framework mapping references after finalising M0 persisted Teamwork Graph query keys.
-
 ## Overview
 
 Evyplex indexes change-management evidence that already lives inside Jira, Confluence, and connected development tools via the Atlassian Teamwork Graph. For each work item in a Jira release (`fixVersion`) or audit date range, Evyplex traverses:

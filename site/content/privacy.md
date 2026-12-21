@@ -1,9 +1,7 @@
 # Privacy Policy (`evyplex.xyz/privacy`)
 
-> **Human review required before Marketplace submission (AGENTS.md):** Review legal entity details, contact address, and effective date before publishing on `evyplex.xyz/privacy`.
-
 **Effective date:** December 2026  
-**Contact:** `support@evyplex.xyz`
+**Contact:** `martinsngene9@gmail.com`
 
 ## 1. Scope
 
@@ -22,7 +20,7 @@ Inside your Atlassian Cloud site, Evyplex stores minimal Atlassian opaque user i
 - `decided_by` / `actor_account_id`: the `accountId` of the user who accepted a risk or updated a gap;
 - `frozen_by` / `published_by`: the `accountId` of the user who froze a snapshot or published a Confluence evidence page.
 
-Evyplex does not collect or store names, email addresses, IP addresses, or payment card details inside Forge SQL. If you contact `support@evyplex.xyz` directly, we use your email address and message solely to respond to your support enquiry.
+Evyplex does not collect or store names, email addresses, IP addresses, or payment card details inside Forge SQL. If you contact `martinsngene9@gmail.com` directly, we use your email address and message solely to respond to your support enquiry.
 
 ## 4. How Data Is Used
 
@@ -36,8 +34,8 @@ We do not sell personal data, use customer data for advertising, or train extern
 
 ## 5. Data Sharing & Subprocessors
 
-Because the Evyplex app runs entirely on Atlassian Forge with zero external egress, the app uses no external subprocessors outside Atlassian Cloud. Our static documentation website (`evyplex.xyz`) is hosted via Cloudflare Pages/DNS and does not receive data from your Atlassian site.
+Because the Evyplex app runs entirely on Atlassian Forge with zero external egress, the app uses no external subprocessors outside Atlassian Cloud. Our documentation website (`evyplex.xyz`) is hosted on Vercel and does not receive data from your Atlassian site.
 
 ## 6. Retention & User Rights
 
-App data remains within your Atlassian Cloud tenant for the duration of your installation and follows Atlassian Forge platform deletion policies upon app uninstallation. Requests regarding personal data or Atlassian `accountId` lifecycle handling may be sent to `support@evyplex.xyz`.
+App data remains within your Atlassian Cloud tenant for the duration of your installation and follows Atlassian Forge platform deletion policies upon app uninstallation. Requests regarding personal data or Atlassian `accountId` lifecycle handling may be sent to `martinsngene9@gmail.com`.

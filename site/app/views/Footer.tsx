@@ -97,30 +97,30 @@ export default function Footer() {
                 Resources
               </p>
             </div>
-            <div
+            <Link
               className="flex flex-col items-start relative shrink-0 w-full"
-              data-part="Link"
+              href="/docs"
             >
               <p className="font-semibold leading-[14px] relative shrink-0 text-[#829990] text-[11px] whitespace-nowrap">
                 Documentation
               </p>
-            </div>
+            </Link>
             <Link
               className="flex flex-col items-start relative shrink-0 w-full"
-              href="/#security"
+              href="/security"
             >
               <p className="font-semibold leading-[14px] relative shrink-0 text-[#829990] text-[11px] whitespace-nowrap">
                 Security
               </p>
             </Link>
-            <div
+            <Link
               className="flex flex-col items-start relative shrink-0 w-full"
-              data-part="Link"
+              href="/support"
             >
               <p className="font-semibold leading-[14px] relative shrink-0 text-[#829990] text-[11px] whitespace-nowrap">
                 Support
               </p>
-            </div>
+            </Link>
             <div
               className="flex flex-col items-start relative shrink-0 w-full"
               data-part="Link"
@@ -138,23 +138,23 @@ export default function Footer() {
             </div>
             <Link
               className="flex flex-col items-start relative shrink-0 w-full"
-              href="/#security"
+              href="/privacy"
             >
               <p className="font-semibold leading-[14px] relative shrink-0 text-[#829990] text-[11px] whitespace-nowrap">
                 Privacy
               </p>
             </Link>
-            <div
+            <Link
               className="flex flex-col items-start relative shrink-0 w-full"
-              data-part="Link"
+              href="/eula"
             >
               <p className="font-semibold leading-[14px] relative shrink-0 text-[#829990] text-[11px] whitespace-nowrap">
                 Terms
               </p>
-            </div>
+            </Link>
             <Link
               className="flex flex-col items-start relative shrink-0 w-full"
-              href="/#frameworks"
+              href="/disclaimer"
             >
               <p className="font-semibold leading-[14px] relative shrink-0 text-[#829990] text-[11px] whitespace-nowrap">
                 Disclaimer

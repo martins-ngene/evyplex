@@ -13,7 +13,7 @@
   - Privacy Policy: `https://evyplex.xyz/privacy`
   - EULA / Terms: `https://evyplex.xyz/eula`
   - Security & Data Handling: `https://evyplex.xyz/security`
-  - Support: `https://evyplex.xyz/support` (`support@evyplex.xyz`)
+  - Support: `https://evyplex.xyz/support` (`martinsngene9@gmail.com`)
 
 ## Full Overview Copy
 
