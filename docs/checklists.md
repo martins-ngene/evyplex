@@ -1,46 +1,34 @@
 # Evyplex: Checklists
 
+A ticked item is in the code and covered by the automated tests or the review gates, or was done during the demo. An open item still needs a check by hand.
 
-### 14.1 Build quality
+## Build quality
+- [x] Rules are pure functions with tests
+- [x] Chains are built in batches
+- [x] No raw Cypher
+- [x] Snapshots are insert-only, and verify detects a change
+- [ ] Final review of the permission scopes
 
-- [ ] Rules pure + tested; chain builder batched; no raw Cypher
-- [ ] Snapshot insert-only; verify works
-- [ ] `forge lint` clean; minimal scopes
+## Trust and wording
+- [x] The app makes no "compliant" or "certified" claims
+- [x] The disclaimer is shown during setup and included in snapshots
+- [x] Accepting a risk needs a reason, and records who and when
+- [x] No external network access declared
 
-### 14.2 Trust & compliance wording
+## QA on a fresh site
+- [ ] Install, setup wizard and first chain
+- [ ] A release with 30 or more items builds without timeouts
+- [ ] A user without access sees "no access", not "missing"
+- [ ] CSV opens correctly in Excel and Google Sheets
+- [ ] Print view saves cleanly as a PDF
+- [ ] Light and dark themes
+- [ ] Audit Assistant answers in Rovo Chat
 
-- [ ] No "compliant" or "certified" claims anywhere
-- [ ] Disclaimer visible in the app (onboarding + export footer)
-- [ ] Accepted-risk always requires a justification and records who and when
-- [ ] RoA eligible
+## Marketplace
+- [x] Listing submitted with its links and images
+- [ ] Approved by Atlassian
 
-### 14.3 QA (fresh site)
-
-- [ ] Install, onboarding wizard, first chain
-- [ ] Release with 30+ items builds in batches without timeouts
-- [ ] User without repo access sees missing links marked "no access", not "missing"
-- [ ] Export files open correctly (CSV in Excel/Sheets; print view to PDF)
-- [ ] Verify mismatch shown if the stored JSON is changed (test only)
-- [ ] Light/dark themes
-
-### 14.4 Marketplace listing
-
-- [ ] Partner profile
-- [ ] Listing: name, tagline, description, category, icon, screenshots
-- [ ] Links: privacy, EULA, docs, support
-- [ ] Privacy & Security tab completed
-- [ ] App linked, distribution enabled, install validated on a fresh site
-- [ ] Submitted; status tracked daily
-
-### 14.5 Devpost submission
-
-- [ ] Title: Evyplex
-- [ ] Category: Apps for Specialized Industries
-- [ ] Bonus prizes: Best Marketplace published app (+ Best apps with Teamwork Graph integration)
-- [ ] Install link + instructions + demo data note
-- [ ] Marketplace listing URL or submission proof
-- [ ] Explanation: Forge modules, Jira + Confluence + Teamwork Graph + Rovo
-- [ ] YouTube link, screenshots
-
----
-
+## Devpost
+- [x] Demo video made
+- [ ] Video uploaded to YouTube
+- [ ] Project submitted

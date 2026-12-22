@@ -1,7 +1,6 @@
-# Evyplex: Data Contract (v0.9, M0/M1 Draft)
+# Evyplex: Data Contract (v1.0)
 
-The single source of truth for every resolver (UI ↔ backend) and every Forge action (Rovo).
-**Freeze v1 at the end of M1** after M0 spikes confirm Teamwork Graph fields and Forge SQL limits. Any change after freeze must be recorded here *before* code changes.
+Every call between the screens and the backend, and every Rovo action, as the app has them today. The types are in `src/shared/types.ts` and the calls in `src/resolvers/`. Record any change here before changing the code.
 
 ## Conventions
 - **Names:** `camelCase` resolver keys (`@forge/bridge` `invoke(key, payload)`); `kebab-case` action keys (matching `manifest.yml`).
@@ -111,7 +110,7 @@ export interface SnapshotDTO {
 |---|---|---|---|---|
 | `getSettings` | `{ projectKey?: string }` | `{ onboarded: boolean, defaultFrameworkId: FrameworkId, requirementSource: { mode: 'confluence_space' \| 'jira_issue_type', value: string }, prodEnvironmentName: string, approvalSource: 'jira_approval' \| 'jsm_change' \| 'deploy_gate', changeWindow?: { days: number[], startUtc: string, endUtc: string } }` | `PERMISSION_DENIED` | S1, S6, S7 |
 | `saveSettings` | `{ projectKey?: string, defaultFrameworkId: FrameworkId, requirementSource: { mode: 'confluence_space' \| 'jira_issue_type', value: string }, prodEnvironmentName: string, approvalSource: string, changeWindow?: object }` | `{ savedAt: string }` | `VALIDATION_ERROR`, `PERMISSION_DENIED` | S6, S7 |
-| `listFrameworks` | `{}` | `{ frameworks: Array<{ id: FrameworkId, name: string, version: string, controls: Array<{ id: string, title: string }>, rules: Array<{ ruleId: RuleId, enabled: boolean, severity: Severity, check: string }> }> }` | — | S1, S6, S7 |
+| `listFrameworks` | `{}` | `{ frameworks: Array<{ id: FrameworkId, name: string, version: string, controls: Array<{ id: string, title: string }>, rules: Array<{ ruleId: RuleId, enabled: boolean, severity: Severity, check: string, controlIds: string[] }> }> }` | — | S1, S6, S7 |
 | `updateRuleConfig` | `{ frameworkId: FrameworkId, rules: Array<{ ruleId: RuleId, enabled: boolean, severity: Severity, params?: Record<string, unknown> }> }` | `{ updatedAt: string }` | `VALIDATION_ERROR`, `PERMISSION_DENIED` | S6 |
 | `previewTestChain` | `{ workItemKey: string, frameworkId: FrameworkId }` | `{ chain: TraceChainDTO }` | `NOT_FOUND`, `TWG_UNAVAILABLE` | S7 |
 | `listProjectReleases` | `{ projectKey: string }` | `{ versions: Array<{ id: string, name: string, released: boolean, releaseDate?: string }> }` | `NOT_FOUND`, `PERMISSION_DENIED` | S1 |
@@ -125,7 +124,7 @@ export interface SnapshotDTO {
 | `listSnapshots` | `{ releaseId: string }` | `{ snapshots: SnapshotDTO[] }` | `NOT_FOUND` | S4 |
 | `freezeSnapshot` | `{ releaseId: string, publishConfluenceSpaceKey?: string }` | `{ snapshot: SnapshotDTO }` | `NOT_FOUND`, `PERMISSION_DENIED` | S4 |
 | `verifySnapshot` | `{ snapshotId: string }` | `{ snapshotId: string, match: boolean, storedSha256: string, computedSha256: string, verifiedAt: string }` | `NOT_FOUND` | S4 |
-| `exportEvidencePack` | `{ snapshotId: string, format: 'csv' \| 'json' \| 'confluence_page' \| 'print_model', confluenceSpaceKey?: string }` | `{ format: string, filename?: string, content?: string, pageUrl?: string, printModel?: object }` | `NOT_FOUND`, `PERMISSION_DENIED` | S4 |
+| `exportEvidencePack` | `{ snapshotId: string, format: 'csv' \| 'iec62304_csv' \| 'json' \| 'confluence_page' \| 'print_model', confluenceSpaceKey?: string }` | `{ format: string, filename?: string, content?: string, pageUrl?: string, printModel?: object }` | `NOT_FOUND`, `PERMISSION_DENIED` | S4 |
 
 ## Actions (Rovo Agent: `audit-assistant`)
 
@@ -139,4 +138,5 @@ export interface SnapshotDTO {
 | Version | Date | Change | By |
 |---|---|---|---|
 | v0 | Nov 25, 2026 | Skeleton created | Team |
-| v0.9 | Nov 25, 2026 | Populated M0/M1 draft DTOs, S1–S7 resolvers, and Rovo actions from `PLAN.md` | Martins Ngene |
+| v0.9 | Nov 25, 2026 | Populated M0/M1 draft DTOs, S1–S7 resolvers, and Rovo actions from the product plan | Martins Ngene |
+| v1.0 | Dec 22, 2026 | Matched to the finished app: added `controlIds` to `listFrameworks` and the `iec62304_csv` export format | Martins Ngene |

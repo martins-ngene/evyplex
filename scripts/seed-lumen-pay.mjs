@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Lumen Pay Demo World Seeder (M0 / Section 3 & Section 7 of PLAN.md)
+ * Lumen Pay Demo World Seeder (fictional sample data for the demo)
  *
  * Generates the 38-item "Release 2.4" dataset for Jira project PAY, Confluence space PAYREQ,
  * and Bitbucket Pipelines repo lumenpay/core so the dashboard opens at 89.5% coverage (34/38)

@@ -11,8 +11,6 @@ Atlassian Forge app for [Codegeist 2026](https://codegeist2026.devpost.com/).
 | Website | [evyplex.xyz](https://evyplex.xyz) |
 | Deadline | Dec 22, 2026, 12:00 PM PT (9:00 PM WAT) |
 
-![architecture](docs/diagrams/evyplex-1-architecture.png)
-
 ## What it does
 Evyplex collects the evidence behind each change in a Jira release, shows what is missing, and freezes a record that can be checked later.
 
@@ -23,26 +21,21 @@ Evyplex collects the evidence behind each change in a Jira release, shows what i
 
 It includes rule templates for SOC 2, ISO 27001, PCI DSS and IEC 62304, a Jira issue panel, a printable evidence pack, CSV and JSON exports, and an Audit Assistant agent for Rovo. Evyplex helps teams gather evidence. It doesn't certify compliance or replace an auditor.
 
-## Start here
-1. [docs/PLAN.md](docs/PLAN.md): full product and build plan
-2. [docs/milestones.md](docs/milestones.md): original milestone plan, M0–M6
-3. [AGENTS.md](AGENTS.md): rules for coding agents (and humans)
-4. [docs/forge-facts.md](docs/forge-facts.md): platform facts and spike results
-
 ## Docs
 | File | What's in it |
 |---|---|
-| [PLAN.md](docs/PLAN.md) | Everything: problem, features, architecture, roles, delegation, milestones, risks |
-| [milestones.md](docs/milestones.md) | M0–M6 exit criteria |
-| [data-model.md](docs/data-model.md) | Entities, fields, status machines |
-| [data-contract.md](docs/data-contract.md) | Resolver and action schemas |
-| [screens.md](docs/screens.md) | Screen list and UX principles |
-| [design-spec.md](docs/design-spec.md) | Tokens, components, states (Designer) |
-| [rules-spec.md](docs/rules-spec.md) | Evidence rules spec |
-| [twg-queries.md](docs/twg-queries.md) | Persisted & curated Teamwork Graph queries |
-| [snapshot-spec.md](docs/snapshot-spec.md) | Canonical JSON & SHA-256 snapshot spec |
-| [checklists.md](docs/checklists.md) | Build, security, QA, Devpost checklists |
-| [diagrams/](docs/diagrams) | PNGs + Mermaid sources |
+| [OVERVIEW.md](docs/OVERVIEW.md) | Start here: what the app does, how it works, and its limits |
+| [screens.md](docs/screens.md) | Every screen and where to find it |
+| [rules-spec.md](docs/rules-spec.md) | Evidence rules, framework templates, gaps and coverage |
+| [snapshot-spec.md](docs/snapshot-spec.md) | How snapshots are frozen, verified and exported |
+| [data-model.md](docs/data-model.md) | What is stored |
+| [data-contract.md](docs/data-contract.md) | Backend calls and Rovo actions |
+| [twg-queries.md](docs/twg-queries.md) | Teamwork Graph queries and their status |
+| [design-spec.md](docs/design-spec.md) | Design rules and styles |
+| [forge-facts.md](docs/forge-facts.md) | Platform rules and current setup |
+| [milestones.md](docs/milestones.md) | What is done and what is open |
+| [checklists.md](docs/checklists.md) | Build, trust, QA and submission checks |
+| [AGENTS.md](AGENTS.md) | Rules for coding agents and people working on the code |
 
 ## Status
 - [x] M0 Setup: the Forge app is registered and running in Jira and Confluence

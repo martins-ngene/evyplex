@@ -6,6 +6,8 @@ Evyplex indexes change-management evidence that already lives inside Jira, Confl
 
 `Requirement -> Work Item -> Pull Request -> Peer Review -> Build -> Production Deployment -> Approval`
 
+Pull request, review, build and deployment evidence is not connected in this version. Requirement, test and approval evidence comes from Jira and Confluence.
+
 Evyplex runs entirely on Atlassian Forge (**Runs on Atlassian**) with zero external network egress.
 
 ## Setup & Onboarding

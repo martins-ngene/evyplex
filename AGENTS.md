@@ -3,10 +3,10 @@
 Read this file first in every agent session. Then read the docs it points to before writing code.
 
 ## Product in one paragraph
-**Evyplex**: Audit-ready evidence for every change, from requirement to release. Built on Atlassian Forge for Codegeist 2026 (Apps for Specialized Industries; bonus: Best Marketplace published app (+ Best apps with Teamwork Graph integration)). Full plan: [docs/PLAN.md](docs/PLAN.md).
+**Evyplex**: Audit-ready evidence for every change, from requirement to release. Built on Atlassian Forge for Codegeist 2026 (Apps for Specialized Industries; bonus: Best Marketplace published app (+ Best apps with Teamwork Graph integration)). How it works: [docs/OVERVIEW.md](docs/OVERVIEW.md).
 
 ## Read before coding
-- [docs/forge-facts.md](docs/forge-facts.md): platform facts and spike results (**mandatory**)
+- [docs/forge-facts.md](docs/forge-facts.md): platform facts and current setup (**mandatory**)
 - [docs/data-contract.md](docs/data-contract.md): resolver and action schemas
 - [docs/data-model.md](docs/data-model.md): entities and status machines
 - [docs/rules-spec.md](docs/rules-spec.md)
@@ -16,7 +16,7 @@ Read this file first in every agent session. Then read the docs it points to bef
 
 ## Tooling
 - Connect to the **Forge MCP Server**: `https://mcp.atlassian.com/v1/forge/mcp`. Use it for any question about modules, manifest syntax, scopes or APIs. Never guess module names.
-- Commands: `forge lint`, `forge deploy`, `forge install --upgrade`, `forge tunnel` (fill in the test command once the project is created).
+- Commands: `forge lint`, `forge deploy`, `forge install --upgrade`, `forge tunnel`. Tests: `npm run typecheck && npm test`.
 
 ## Folder ownership (lanes)
 Agents change files only in their lane's folder (plus tests). `manifest.yml` and `docs/*` are edited by humans only.
@@ -63,7 +63,7 @@ Agents change files only in their lane's folder (plus tests). `manifest.yml` and
 
 ## Known agent pitfalls
 
-- Assuming the Jira "development panel" data has a public REST API. Use the Teamwork Graph objects instead and confirm in M0.
+- Assuming the Jira "development panel" data has a public REST API. Use the Teamwork Graph objects instead.
 - Raw Cypher; `asApp` TWG calls; TWG in async consumers.
 - Building whole releases in one invocation (time limits). Batch with cursors.
 - Server-side PDF libraries that don't run on Forge. Use a print view.

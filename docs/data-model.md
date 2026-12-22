@@ -1,29 +1,39 @@
 # Evyplex: Data Model
 
-![data model](diagrams/evyplex-3-data-model.png)
+Evyplex stores its data in Forge SQL. The tables are created by migrations v001 to v010 in `src/db/migrations.ts`, which run on install and upgrade.
 
+```mermaid
+erDiagram
+  release_scopes ||--o{ trace_chains : contains
+  trace_chains ||--o{ trace_links : "is made of"
+  trace_chains ||--o{ gaps : has
+  gaps ||--o{ gap_events : logs
+  release_scopes ||--o{ snapshots : "frozen as"
+  snapshots ||--o{ snapshot_chunks : "stored in"
+  snapshots ||--o{ snapshot_publications : "published as"
+```
 
-
-| Entity | Purpose | Key fields |
+| Table | What it holds | Main fields |
 |---|---|---|
-| Framework | A compliance framework template | id, name, version |
-| Control | A control inside a framework | id (for example CC8.1), title |
-| EvidenceRule | A check mapped to a control | check, severity, params |
-| ReleaseScope | What is being evidenced | project_key, fix_version or period, framework |
-| TraceChain | One work item's chain | work_item_key, completeness, built_at |
-| TraceLink | One link in a chain | type, ref, status, evidence_url, captured_at |
-| Gap | A failed rule | rule, severity, status, owner, justification |
-| Snapshot | A frozen, hashed copy | frozen_at, frozen_by, sha256, evidence_page_url |
+| `settings` | Setup choices | settings, updated by, updated at |
+| `rule_overrides` | Admin changes to a template's rules | framework, rule, enabled, severity, parameters |
+| `release_scopes` | A release or date range being evidenced | project, fix version or period, framework, last built |
+| `trace_chains` | One work item's evidence chain | work item, summary, completeness, blocking gap, rule results |
+| `trace_links` | One step in a chain | type, reference, status, evidence link, captured at |
+| `gaps` | A failed rule on a chain | rule, severity, status, reason, owner, justification, decided by |
+| `gap_events` | History of a gap | action, person, time, details |
+| `snapshots` | A frozen release | version, SHA-256, frozen by, frozen at, coverage, size |
+| `snapshot_chunks` | The snapshot's JSON in pieces | snapshot, order, content |
+| `snapshot_publications` | Confluence pages made from a snapshot | page, space, published by |
 
-**Gap status machine:**
+Framework templates and controls are part of the code (`src/rules/frameworks.ts`), not the database.
 
+## Gap status
+
+```mermaid
+stateDiagram-v2
+  [*] --> open: a rule fails
+  open --> resolved: the rule passes on rebuild, or resolved by hand
+  open --> accepted_risk: accepted with a written reason
+  resolved --> open: the rule fails again, or reopened by hand
 ```
- open --fix + rebuild--> resolved
-  |  --accept risk (justification required)--> accepted_risk
-  |  (rebuild finds the link) --> resolved automatically
-```
-
-**Storage:** Forge SQL (relational queries, coverage maths). Snapshot JSON may be large; store it in chunks if Forge SQL row or KVS value limits require it. Check the limits in M0.
-
----
-

@@ -1,5 +1,7 @@
 # Evyplex — Backend ↔ Frontend Integration Handshake (`HANDSHAKE.md`)
 
+> **Status:** the screens and website described here are built. This guide explains how they connect to the backend. For what the app does today, see [docs/OVERVIEW.md](docs/OVERVIEW.md).
+
 Everything the Frontend Engineer needs to build and wire **Lane E** (`static/dashboard-ui/`, `static/panel-ui/`, `static/admin-ui/`) and **Lane F** (`site/`) against the Evyplex Forge backend without touching backend internals.
 
 ---
@@ -15,7 +17,7 @@ evyplex/
 ├── TODO.md                          # Shared BE + FE task checklist (git-tracked)
 ├── manifest.yml                     # Human-owned Forge manifest (copied from scripts/manifest.template.yml)
 ├── package.json                     # Root backend + test + review-gate scripts
-├── docs/                            # Human-owned specs (data-contract.md, design-spec.md, screens.md, PLAN.md)
+├── docs/                            # Human-owned specs (data-contract.md, design-spec.md, screens.md, OVERVIEW.md)
 │
 ├── src/                             # [BACKEND — DO NOT EDIT FROM FE PRs; import types read-only]
 │   ├── index.ts                     # Forge entrypoints (resolverHandler, lifecycle, Rovo handlers)
@@ -269,7 +271,7 @@ Each `TraceChainDTO.links` array comes pre-ordered from the backend:
      URL.revokeObjectURL(url);
      ```
    - **Browser Print / Save as PDF (`format: 'print_model'`):**
-     - Forge does not run headless Chromium on the backend (`PLAN.md` §6.4). Instead, call `exportEvidencePack({ snapshotId, format: 'print_model' })` to fetch `printModel` (`PrintViewModel` in [exporters.ts](./src/export/exporters.ts)), switch into a clean `@media print` report view (Cover header with monospace SHA-256, Summary & Rules breakdown table, Traceability Chains table, Open Gaps & Accepted Risks table with who/when/justification, Sign-off boxes from `printModel.signOffFields`, and `printModel.disclaimer` footer), and trigger `window.print()`.
+     - Forge does not run headless Chromium on the backend (`docs/snapshot-spec.md`). Instead, call `exportEvidencePack({ snapshotId, format: 'print_model' })` to fetch `printModel` (`PrintViewModel` in [exporters.ts](./src/export/exporters.ts)), switch into a clean `@media print` report view (Cover header with monospace SHA-256, Summary & Rules breakdown table, Traceability Chains table, Open Gaps & Accepted Risks table with who/when/justification, Sign-off boxes from `printModel.signOffFields`, and `printModel.disclaimer` footer), and trigger `window.print()`.
 
 ---
 

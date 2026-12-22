@@ -1,19 +1,29 @@
-# Forge & Atlassian platform facts
+# Forge and Atlassian Platform Facts
 
-Verified against Atlassian developer docs on Nov 25, 2026. **Add every spike result from M0 here.** Agents must read this before writing Forge code.
+Platform rules that shaped Evyplex, checked against Atlassian's developer documentation on Nov 25, 2026. Read this before changing Forge code, and check the current documentation too, because Preview features change.
 
-**Important platform facts (checked Nov 25, 2026):**
+## Platform rules
 
-- The Teamwork Graph has object types for **External pull request, External build, External deployment, External commit, External branch, External repository**, plus Jira work items and Confluence pages. These are the raw material for trace chains.
-- Teamwork Graph API: GraphQL, read-only, Preview, **always runs as the current user**. Chain building is triggered by a user (opening a release, clicking "Rebuild") so it can run as that user. For big releases, split the work into UI-triggered batches.
-- New apps can't send raw Cypher. The chain traversal (work item → PR → build → deployment) needs **persisted Cypher queries**. Register them in M0, because registration has a propagation delay.
-- Curated queries return at most 25 rows per page, so paginate.
-- Teamwork Graph scopes follow `read:graph:<object>:<product>`. List exactly the object types used.
-- Marketplace listing needs: name, description, category, visual assets; links to privacy policy, EULA/terms, documentation and support; a security/privacy section; the Forge app linked with distribution enabled; install tested on a fresh site.
+- The Teamwork Graph API is GraphQL, read-only and in Preview. It **always runs as the current user**.
+- It has object types for external pull requests, builds, deployments and commits, as well as Jira work items and Confluence pages.
+- New apps can't send raw Cypher. Longer paths, such as work item to pull request to build to deployment, need **persisted queries** that are registered ahead of time.
+- Curated queries return at most 25 rows per page.
+- Teamwork Graph scopes follow `read:graph:<object>:<product>`.
 
+## What this means in Evyplex
 
-## Spike results (fill in during M0)
+| Rule | How the app handles it |
+|---|---|
+| Graph queries run as the user | A user starts every build. There is no background build |
+| Forge calls have a time limit | A build handles 10 work items per call and the screen asks for the next batch |
+| Storage limits on large values | Snapshots are stored in pieces of up to 200,000 bytes |
+| Forge can't make a PDF on the server | The app has a print view, and the browser saves it as a PDF |
 
-| Spike | Result | Date | Who |
-|---|---|---|---|
-| | | | |
+## Current setup
+
+| Item | State |
+|---|---|
+| Forge SQL | In use. It holds all app data |
+| Persisted Teamwork Graph queries | Not registered. See [twg-queries.md](twg-queries.md) |
+| Bitbucket workspace | Not connected |
+| Production app | Deployed, with a Marketplace listing submitted for review |
